@@ -14,6 +14,7 @@ Live demo: https://cat-has.github.io/itdevsskills/
 - Backup: export, import and reset your progress
 - Light and dark themes
 - Micro-interactions: self-drawing check on Mastered, status icon swap, confetti on category completion and at 25/50/75/100% overall, number pop-ins, sliding toasts, light 3D card tilt, skeleton loader with staggered reveal. All of it is switched off when the device is set to reduce motion.
+- UX details: 48 px (52 px on touch) status buttons, instant visual response on tap, search highlighting with a gentle results settle, and a shared set of easing curves (decelerate in, ease-in-out for moves, accelerate out, spring for feedback).
 - Works offline once loaded, with an update prompt when a new version is available
 
 ## How to install (Add to Home Screen)

@@ -1,5 +1,5 @@
 /* DevSkills 200 service worker */
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 const STATIC_CACHE = `devskills-static-${VERSION}`;
 const RUNTIME_CACHE = `devskills-runtime-${VERSION}`;
 const OFFLINE_URL = 'offline.html';

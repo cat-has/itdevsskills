@@ -185,7 +185,19 @@
       '</svg></span>';
   }
 
-  function skillCard(s) {
+  // Escape and wrap the matching part of the search term in <mark> so the eye lands on why a card matched.
+  function hl(raw, q) {
+    if (!q) return esc(raw);
+    const lo = raw.toLowerCase();
+    let out = '', i = 0, k;
+    while ((k = lo.indexOf(q, i)) !== -1) {
+      out += esc(raw.slice(i, k)) + '<mark>' + esc(raw.slice(k, k + q.length)) + '</mark>';
+      i = k + q.length;
+    }
+    return out + esc(raw.slice(i));
+  }
+
+  function skillCard(s, q) {
     const c = catById[s.cat];
     const st = getS(s.id);
     const dots = [0, 1, 2].map((i) => `<i class="${i <= D.levels.indexOf(s.level) ? 'on' : ''}"></i>`).join('');
@@ -193,15 +205,15 @@
       `<button type="button" data-s="${i}" aria-pressed="${st === i}">${ico()}<span class="lbl">${STATUS[i]}</span></button>`).join('');
     return `<li class="skill" style="--h:${c.hue}" data-id="${s.id}">
       <div class="skill-top"><span class="cat-chip"><i></i>${esc(c.name)}</span><span class="lvl"><span class="dots" aria-hidden="true">${dots}</span>${esc(s.level)}</span></div>
-      <h3>${esc(s.name)}</h3>
-      <p>${esc(s.desc)}</p>
+      <h3>${hl(s.name, q)}</h3>
+      <p>${hl(s.desc, q)}</p>
       <div class="status" role="group" aria-label="Status for ${esc(s.name)}">${btns}</div>
     </li>`;
   }
 
   // First visit of a session: show skeleton cards briefly, then stagger the real cards in.
-  const SKELETON_MS = 320;
-  let coldStart = !FX.reduced(), reveal = false;
+  const SKELETON_MS = 180;
+  let coldStart = !FX.reduced(), reveal = false, lastKey = null;
 
   function renderSkills() {
     if (coldStart) {
@@ -217,7 +229,10 @@
       (!q || `${s.name} ${s.desc} ${catById[s.cat].name}`.toLowerCase().includes(q)));
 
     const ul = $('skillList');
-    ul.innerHTML = list.map(skillCard).join('');
+    ul.innerHTML = list.map((s) => skillCard(s, q)).join('');
+    const key = list.length + ':' + (list[0] ? list[0].id : 0) + ':' + (list[list.length - 1] ? list[list.length - 1].id : 0);
+    const changed = lastKey !== null && key !== lastKey;
+    lastKey = key;
     if (reveal) {
       reveal = false;
       ul.querySelectorAll('.skill').forEach((li, i) => { if (i < 14) { li.style.setProperty('--i', i); li.classList.add('reveal'); } });
@@ -225,9 +240,11 @@
     ul.setAttribute('aria-busy', 'false');
     $('emptyState').hidden = list.length > 0;
     ul.hidden = list.length === 0;
-    $('resultCount').textContent = filtersActive()
+    FX.setText($('resultCount'), filtersActive()
       ? `Showing ${list.length} of ${TOTAL} skills`
-      : `${TOTAL} skills`;
+      : `${TOTAL} skills`);
+    // Staging: when the result set changes, the results area gently settles in.
+    if (changed) FX.play(list.length ? ul : $('emptyState'), 'fx-stage');
     $('clearBtn').hidden = !filtersActive();
   }
 
@@ -375,7 +392,7 @@
     $('q').addEventListener('input', (e) => {
       f.q = e.target.value;
       clearTimeout(t);
-      t = setTimeout(() => { renderSkills(); syncHash(); }, 90);
+      t = setTimeout(() => { renderSkills(); syncHash(); }, 70);
     });
     $('filterForm').addEventListener('submit', (e) => e.preventDefault());
     [['fCat', 'cat'], ['fLevel', 'level'], ['fStatus', 'status']].forEach(([id, key]) => {
@@ -393,9 +410,11 @@
       const li = b.closest('.skill');
       const id = Number(li.dataset.id), s = Number(b.dataset.s);
       if (getS(id) === s) return;
-      setStatus(id, s, b);
-      if (s === 2) FX.play(li, 'fx-glow');
+      // Visual state first (same frame as the tap), bookkeeping after.
       li.querySelectorAll('button[data-s]').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.s) === s)));
+      FX.play(b, 'fx-press');
+      if (s === 2) FX.play(li, 'fx-glow');
+      setStatus(id, s, b);
     });
 
     // Roadmap status cycle
@@ -405,8 +424,9 @@
       const li = b.closest('li');
       const id = Number(li.dataset.id);
       const next = (getS(id) + 1) % 3;
-      setStatus(id, next, b);
       li.dataset.s = next; b.dataset.s = next; b.querySelector('.lbl').textContent = STATUS[next];
+      FX.play(b, 'fx-press');
+      setStatus(id, next, b);
       b.setAttribute('aria-label', `${D.skills[id - 1].name}: ${STATUS[next]}. Change status`);
       refreshRoadCat(D.skills[id - 1].cat);
     });
