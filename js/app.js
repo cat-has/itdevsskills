@@ -80,6 +80,7 @@
   const isDark = () => (document.documentElement.dataset.theme || (darkMQ.matches ? 'dark' : 'light')) === 'dark';
   function syncThemeBtn() {
     $('themeBtn').setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme');
+    $('themeBtn').title = isDark() ? 'Switch to light theme' : 'Switch to dark theme';
   }
   function applyTheme(t) {
     if (t) {
@@ -202,7 +203,7 @@
     const st = getS(s.id);
     const dots = [0, 1, 2].map((i) => `<i class="${i <= D.levels.indexOf(s.level) ? 'on' : ''}"></i>`).join('');
     const btns = [0, 1, 2].map((i) =>
-      `<button type="button" data-s="${i}" aria-pressed="${st === i}">${ico()}<span class="lbl">${STATUS[i]}</span></button>`).join('');
+      `<button type="button" data-s="${i}" aria-pressed="${st === i}" aria-label="${STATUS[i]}: ${esc(s.name)}">${ico()}<span class="lbl">${STATUS[i]}</span></button>`).join('');
     return `<li class="skill" style="--h:${c.hue}" data-id="${s.id}">
       <div class="skill-top"><span class="cat-chip"><i></i>${esc(c.name)}</span><span class="lvl"><span class="dots" aria-hidden="true">${dots}</span>${esc(s.level)}</span></div>
       <h3>${hl(s.name, q)}</h3>
@@ -348,7 +349,7 @@
     $('nextList').innerHTML = picks.length ? picks.map((s) => {
       const st = getS(s.id);
       return `<li data-id="${s.id}"><div class="nm">${esc(s.name)}<small>${esc(catById[s.cat].name)} · ${esc(s.level)}${st === 1 ? ' · in progress' : ''}</small></div>
-        <button type="button" class="btn small secondary" data-go="${st + 1}">${st === 0 ? 'Start learning' : 'Mark mastered'}</button></li>`;
+        <button type="button" class="btn small secondary" data-go="${st + 1}" aria-label="${st === 0 ? 'Start learning' : 'Mark mastered'}: ${esc(s.name)}">${st === 0 ? 'Start learning' : 'Mark mastered'}</button></li>`;
     }).join('') : '<li><div class="nm">Nothing left. You have mastered every skill.</div></li>';
   }
 
@@ -393,6 +394,9 @@
       f.q = e.target.value;
       clearTimeout(t);
       t = setTimeout(() => { renderSkills(); syncHash(); }, 70);
+    });
+    $('q').addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('q').value) { e.preventDefault(); $('q').value = ''; f.q = ''; renderSkills(); syncHash(); }
     });
     $('filterForm').addEventListener('submit', (e) => e.preventDefault());
     [['fCat', 'cat'], ['fLevel', 'level'], ['fStatus', 'status']].forEach(([id, key]) => {
@@ -473,13 +477,25 @@
         toast('That file isn’t a DevSkills backup.', true);
       }
     });
-    $('resetBtn').addEventListener('click', () => $('confirmDialog').showModal());
+    // Delete data: explain, offer a backup, then remove it for real.
+    $('resetBtn').addEventListener('click', () => {
+      const c = counts(D.skills), n = c.m + c.l;
+      $('confirmCount').textContent = n
+        ? `You have ${n} tracked skill${n === 1 ? '' : 's'} (${c.m} mastered, ${c.l} learning).`
+        : 'You have no tracked skills yet.';
+      $('confirmSettings').checked = false;
+      $('confirmDialog').showModal();
+    });
+    $('confirmExport').addEventListener('click', () => $('exportBtn').click());
     $('confirmDialog').addEventListener('close', () => {
-      if ($('confirmDialog').returnValue === 'confirm') {
-        progress = {}; write(STORE_KEY, progress);
-        updateSummary(); renderProgress(); toast('Progress reset.');
-      }
-      $('confirmDialog').returnValue = '';
+      const dlg = $('confirmDialog'), ok = dlg.returnValue === 'confirm', all = $('confirmSettings').checked;
+      dlg.returnValue = '';
+      if (!ok) return;
+      progress = {};
+      try { localStorage.removeItem(STORE_KEY); } catch {}
+      if (all) { try { localStorage.removeItem(PREFS_KEY); } catch {} location.reload(); return; }
+      updateSummary(); renderProgress();
+      toast('Deleted. Nothing is stored on this device now.', false, 'info');
     });
 
     // "/" focuses search
@@ -495,7 +511,7 @@
   // ---------- Onboarding ----------
   const STEPS = [
     ['Welcome to DevSkills 200', 'A curated list of 200 skills modern developers and IT pros lean on, from HTML to incident response.'],
-    ['Track where you stand', 'Mark every skill Not started, Learning or Mastered. Progress is saved on this device and works offline.'],
+    ['Track where you stand', 'Mark every skill Not started, Learning or Mastered. Progress is saved only on this device, never uploaded, and works offline.'],
     ['Find what to learn next', 'Search and filter, follow the Roadmap from beginner to advanced, and watch your Progress grow.']
   ];
   let obStep = 0;

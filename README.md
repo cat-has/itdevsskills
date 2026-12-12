@@ -14,8 +14,20 @@ Live demo: https://cat-has.github.io/itdevsskills/
 - Backup: export, import and reset your progress
 - Light and dark themes
 - Micro-interactions: self-drawing check on Mastered, status icon swap, confetti on category completion and at 25/50/75/100% overall, number pop-ins, sliding toasts, light 3D card tilt, skeleton loader with staggered reveal. All of it is switched off when the device is set to reduce motion.
+- Accessibility: labelled icon buttons and status buttons, full keyboard use (Tab, Enter, Space, Escape closes dialogs and clears search), focus kept clear of the tab bar, and WCAG AA contrast checked for text and UI boundaries in both themes.
 - UX details: 48 px (52 px on touch) status buttons, instant visual response on tap, search highlighting with a gentle results settle, and a shared set of easing curves (decelerate in, ease-in-out for moves, accelerate out, spring for feedback).
 - Works offline once loaded, with an update prompt when a new version is available
+
+## Privacy
+
+100% private: your progress never leaves your device.
+
+- Progress and settings are stored only in your browser's localStorage (`devskills200.v1` and `devskills200.prefs`).
+- No data is sent to any server. No accounts, no cookies, no analytics, no tracking, no third-party scripts or fonts.
+- No personal information is collected.
+- Delete everything any time: Progress, then "Delete my data". You can also export a backup first.
+- Full text: [privacy.html](privacy.html) and [terms.html](terms.html), linked from the app footer. Both work offline.
+- Note: the site is hosted on GitHub Pages, which may log request metadata such as IP addresses under GitHub's own policy. The app adds nothing on top of that.
 
 ## How to install (Add to Home Screen)
 
@@ -63,5 +75,5 @@ Edit the `RAW` object in `js/skills.js`. Each entry is `[name, description, leve
 
 ## Project layout
 
-    index.html  sw.js  manifest.webmanifest  offline.html
-    css/  js/ (skills.js data, fx.js effects, app.js)  icons/  images/  screenshots/
+    index.html  privacy.html  terms.html  sw.js  manifest.webmanifest  offline.html
+    css/  js/ (skills.js data, fx.js effects, app.js, legal.js)  icons/  images/  screenshots/

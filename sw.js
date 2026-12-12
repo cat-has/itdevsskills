@@ -1,5 +1,5 @@
 /* DevSkills 200 service worker */
-const VERSION = 'v1.2.0';
+const VERSION = 'v1.3.0';
 const STATIC_CACHE = `devskills-static-${VERSION}`;
 const RUNTIME_CACHE = `devskills-runtime-${VERSION}`;
 const OFFLINE_URL = 'offline.html';
@@ -12,6 +12,9 @@ const PRECACHE = [
   'css/styles.css',
   'js/skills.js',
   'js/fx.js',
+  'js/legal.js',
+  'privacy.html',
+  'terms.html',
   'js/app.js',
   'favicon.ico',
   'favicon.svg',
