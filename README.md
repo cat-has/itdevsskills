@@ -1,56 +1,54 @@
 # DevSkills 200
 
-A searchable checklist, learning roadmap and progress tracker for 200 essential developer and IT skills. Local-first, installable, works offline. No build step, no dependencies.
+A free, offline-ready checklist of **200 essential developer and IT skills**. Search them, mark where you stand, follow a beginner-to-advanced roadmap and watch your progress grow.
 
-Live: https://cat-has.github.io/itdevsskills/
+**Live demo:** https://cat-has.github.io/itdevsskills/
 
-## What's inside
+## Features
 
-- **200 curated skills** in 10 categories (20 each): Frontend, Backend, Databases, DevOps, Cloud, Security, Testing & Quality, Architecture, Tools & Workflow, Soft Skills. Each has a description and a level (Beginner 55, Intermediate 99, Advanced 46). Data lives in `js/skills.js`.
-- **Skills view**: grid or list, search, and filters for category, level and status. Filters are reflected in the URL, e.g. `#skills?cat=security&level=Beginner`.
-- **Roadmap view**: every category ordered Beginner to Advanced as a path; tap a skill's status to cycle it.
-- **Progress view**: mastered ring, per-category bars, "Up next" suggestions, backup export/import and reset.
-- **PWA**: precached app shell, custom offline page, update prompt, install button, iOS hints, shortcuts.
+- **200 curated skills** across 10 categories (Frontend, Backend, Databases, DevOps, Cloud, Security, Testing & Quality, Architecture, Tools & Workflow, Soft Skills), each with a short description and a level: Beginner, Intermediate or Advanced.
+- **Track your progress**: mark every skill as *Not started*, *Learning* or *Mastered*.
+- **Search and filter** by name, category, level and status. Switch between grid and list.
+- **Roadmap**: each category laid out as a path from beginner to advanced.
+- **Progress dashboard**: overall percentage, per-category progress and suggested next skills.
+- **Works offline** once opened, and installs like a native app.
+- **Light and dark mode**, following your device or switched by hand.
+- **Private**: no account, no tracking, nothing is uploaded.
+- **Backup and restore** your progress as a file.
 
-Progress is stored in `localStorage` on the device. Nothing is uploaded.
+## Install it (Add to Home Screen)
 
-## Run locally
+You can use DevSkills 200 right in the browser, or install it so it opens full-screen like an app and works without a connection.
 
-Service workers need HTTPS or `localhost`:
+**iPhone or iPad (Safari)**
+1. Open the live demo link above in Safari.
+2. Tap the **Share** button.
+3. Choose **Add to Home Screen**, then tap **Add**.
+
+**Android (Chrome)**
+1. Open the live demo link.
+2. Tap **Install** at the top of the page, or open the browser menu (⋮) and choose **Install app** (or **Add to Home screen**).
+
+**Desktop (Chrome or Edge)**
+1. Open the live demo link.
+2. Click **Install** in the app header, or the install icon at the right of the address bar.
+
+## How your progress is saved
+
+- Progress is stored **only on your device**, in your browser's local storage. There is no server and no account.
+- It stays after you close the app or go offline.
+- It is **not synced** between devices, and clearing your browser's site data (or uninstalling the app) erases it.
+- To keep a copy or move to another device, open **Progress** and use **Export backup**, then **Import backup** on the other device.
+- **Reset progress** on the same screen starts over (export a backup first if you might want it back).
+
+## Development
+
+No build step and no dependencies. Serve the folder over HTTPS or `localhost`:
 
     python3 -m http.server 8080
-    # open http://localhost:8080
 
-## Deploy to GitHub Pages
-
-Put the contents of this folder at the top level of the `itdevsskills` repo (so `index.html` is at the root), then enable Pages for the branch. All paths are relative, so the `/itdevsskills/` subpath works.
-
-`robots.txt` and `.well-known/assetlinks.json` are only read at the domain root, so they have no effect on a project site. Use a custom domain or a `cat-has.github.io` user-site repo if you need them (for example for a Play Store TWA).
-
-## Updating
-
-Bump `VERSION` in `sw.js` whenever you change any file. Users see a "new version is ready" bar and tap Refresh.
-
-## Editing the skills
-
-Edit the `RAW` object in `js/skills.js`. Each entry is `[name, description, level]` with level `B`, `I` or `A`. Skill IDs are assigned by order, and saved progress is keyed by ID, so **append or reorder carefully** after people have progress saved, or bump the storage key in `js/app.js`.
-
-## Push notifications (VAPID)
-
-`sw.js` already handles `push` and `notificationclick`. You need a push server:
-
-    npx web-push generate-vapid-keys
-
-- Put the **public** key in the client and pass it to `registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })`.
-- Keep the **private** key on your server only. Never commit it.
-- Payload shape: `{ "title": "DevSkills 200", "body": "…", "url": "./#progress" }`.
-
-## Play Store (Trusted Web Activity)
-
-Edit `.well-known/assetlinks.json` (package name and signing certificate SHA-256) and serve it at `/.well-known/assetlinks.json` on your domain root.
-
-## Assets
-
-Icons, favicons, splash images and the Open Graph image were rendered with Pillow from one mark (`</>`). Maskable icons keep the glyph inside the safe zone. `screenshots/` are real captures of the running app. The Open Graph and Twitter tags in `index.html` point at `https://cat-has.github.io/itdevsskills/`.
-
-iOS splash images are in `images/splash-*.png`. To use them add `<link rel="apple-touch-startup-image" ...>` tags with matching `media` queries for each device size.
+- **Edit the skills** in `js/skills.js` (`[name, description, level]` entries). Saved progress is keyed by skill order, so avoid reordering once people are using the app.
+- **Ship an update** by changing any file and bumping `VERSION` in `sw.js`. Returning users see a "new version is ready" bar; first-time visitors never do. GitHub Pages may cache `sw.js` for up to ~10 minutes.
+- **Deploy** by putting this folder's contents at the top level of the repo and enabling GitHub Pages. All paths are relative, so the `/itdevsskills/` subpath works.
+- `robots.txt` and `.well-known/assetlinks.json` are only read at a domain root, so they do nothing on a project site.
+- Optional push notifications: `sw.js` already handles `push`; you would need your own server and VAPID keys (`npx web-push generate-vapid-keys`).
