@@ -1,0 +1,39 @@
+{
+  "id": "/itdevsskills/",
+  "name": "Daybreak — Daily intentions & tasks",
+  "short_name": "Daybreak",
+  "description": "Set one clear intention each morning and finish the tasks that matter. Works offline.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f6f1e9",
+  "theme_color": "#f6f1e9",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-72.png", "sizes": "72x72", "type": "image/png" },
+    { "src": "icons/icon-96.png", "sizes": "96x96", "type": "image/png" },
+    { "src": "icons/icon-128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "icons/icon-144.png", "sizes": "144x144", "type": "image/png" },
+    { "src": "icons/icon-152.png", "sizes": "152x152", "type": "image/png" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-384.png", "sizes": "384x384", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-monochrome-512.png", "sizes": "512x512", "type": "image/png", "purpose": "monochrome" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/narrow-1.png", "sizes": "720x1280", "type": "image/png", "form_factor": "narrow", "label": "Set today's intention and tasks" },
+    { "src": "screenshots/narrow-2.png", "sizes": "720x1280", "type": "image/png", "form_factor": "narrow", "label": "Review your history" },
+    { "src": "screenshots/wide-1.png", "sizes": "1280x720", "type": "image/png", "form_factor": "wide", "label": "Daybreak on a larger screen" }
+  ],
+  "shortcuts": [
+    { "name": "Today", "short_name": "Today", "url": "./#today", "icons": [{ "src": "icons/shortcut-today-96.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "History", "short_name": "History", "url": "./#history", "icons": [{ "src": "icons/shortcut-history-96.png", "sizes": "96x96", "type": "image/png" }] }
+  ]
+}
