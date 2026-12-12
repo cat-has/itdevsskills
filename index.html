@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Daybreak — Daily intentions &amp; tasks</title>
-  <meta name="description" content="Daybreak helps you set one clear intention each morning and finish the tasks that matter. Works offline.">
-  <meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#14161c" media="(prefers-color-scheme: dark)">
+  <title>DevSkills 200 — The 200 skills every developer should know</title>
+  <meta name="description" content="A searchable checklist, roadmap and progress tracker for 200 essential developer and IT skills. Works offline.">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
 
   <link rel="manifest" href="manifest.webmanifest">
@@ -20,23 +20,23 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Daybreak">
+  <meta name="apple-mobile-web-app-title" content="DevSkills">
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cat-has.github.io/itdevsskills/">
-  <meta property="og:title" content="Daybreak — Daily intentions &amp; tasks">
-  <meta property="og:description" content="Set one clear intention each morning and finish the tasks that matter. Works offline.">
+  <meta property="og:title" content="DevSkills 200 — The 200 skills every developer should know">
+  <meta property="og:description" content="Search, track and master 200 essential developer skills. Works offline.">
   <meta property="og:image" content="https://cat-has.github.io/itdevsskills/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Daybreak logo: a sun rising over a horizon line">
+  <meta property="og:image:alt" content="DevSkills 200 logo with the tagline: the 200 skills every developer should know">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://cat-has.github.io/itdevsskills/">
-  <meta name="twitter:title" content="Daybreak — Daily intentions &amp; tasks">
-  <meta name="twitter:description" content="Set one clear intention each morning and finish the tasks that matter. Works offline.">
+  <meta name="twitter:title" content="DevSkills 200 — The 200 skills every developer should know">
+  <meta name="twitter:description" content="Search, track and master 200 essential developer skills. Works offline.">
   <meta name="twitter:image" content="https://cat-has.github.io/itdevsskills/og-image.png">
 
   <link rel="stylesheet" href="css/styles.css">
@@ -44,125 +44,179 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="offline-banner" id="offlineBanner" role="status" aria-live="polite" hidden>
-    You're offline. Changes are saved on this device.
+  <div class="offline-banner" id="offlineBanner" role="status" hidden>
+    You're offline. Everything still works and your progress is saved on this device.
   </div>
 
   <header class="app-header">
-    <div class="brand">
-      <img src="favicon.svg" alt="" width="28" height="28">
-      <span>Daybreak</span>
-    </div>
+    <a class="brand" href="#skills" aria-label="DevSkills 200, home">
+      <img src="favicon.svg" alt="" width="30" height="30">
+      <span>DevSkills <b>200</b></span>
+    </a>
     <div class="header-actions">
-      <button class="icon-btn" id="installBtn" type="button" hidden aria-label="Install Daybreak">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <button class="icon-btn" id="installBtn" type="button" hidden aria-label="Install DevSkills 200">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light or dark theme">
+      <button class="icon-btn" id="helpBtn" type="button" aria-label="How DevSkills works">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1-1.5 2M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to dark theme">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
       </button>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <section id="view-today" class="view" aria-labelledby="todayTitle">
-      <p class="eyebrow" id="todayDate"></p>
-      <h1 id="todayTitle">Good <span id="greeting">morning</span>.</h1>
 
-      <form class="card intention" id="intentionForm" novalidate>
-        <label for="intentionInput" class="card-label">Today's one intention</label>
-        <div class="row">
-          <input id="intentionInput" name="intention" type="text" maxlength="120" autocomplete="off" placeholder="What would make today a good day?" aria-describedby="intentionHelp">
-          <button class="btn" type="submit">Set</button>
-        </div>
-        <p class="help" id="intentionHelp">Keep it short. You can change it any time.</p>
-      </form>
+    <!-- Skills -->
+    <section id="view-skills" class="view" aria-labelledby="skillsTitle">
+      <h1 id="skillsTitle">All skills</h1>
+      <p class="lede">Search, filter and mark where you stand on each of the 200 skills.</p>
 
-      <form class="card" id="taskForm" novalidate>
-        <label for="taskInput" class="card-label">Add a task</label>
-        <div class="row">
-          <input id="taskInput" name="task" type="text" maxlength="140" autocomplete="off" placeholder="e.g. Reply to Maya" aria-describedby="taskError">
-          <button class="btn" type="submit">Add</button>
-        </div>
-        <p class="error" id="taskError" role="alert" hidden></p>
-      </form>
-
-      <div class="progress" aria-live="polite">
-        <div class="progress-bar" role="progressbar" aria-label="Tasks completed today" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div>
-        <p id="progressText">No tasks yet</p>
+      <div class="summary card" aria-live="polite">
+        <div class="summary-text"><strong id="sumMastered">0</strong> mastered · <strong id="sumLearning">0</strong> learning · <span id="sumLeft">200</span> to go</div>
+        <div class="bar" aria-hidden="true"><span class="bar-m" id="sumBarM"></span><span class="bar-l" id="sumBarL"></span></div>
       </div>
 
-      <ul class="task-list" id="taskList" aria-label="Today's tasks"></ul>
+      <form class="toolbar" id="filterForm" role="search" aria-label="Search and filter skills" novalidate>
+        <div class="field search">
+          <label for="q">Search skills</label>
+          <input id="q" type="search" placeholder="Try “docker”, “testing” or “OAuth”" autocomplete="off" enterkeyhint="search">
+        </div>
+        <div class="selects">
+          <div class="field"><label for="fCat">Category</label><select id="fCat"></select></div>
+          <div class="field"><label for="fLevel">Level</label><select id="fLevel"></select></div>
+          <div class="field"><label for="fStatus">Status</label><select id="fStatus"></select></div>
+        </div>
+        <div class="toolbar-foot">
+          <p class="count" id="resultCount" role="status" aria-live="polite"></p>
+          <button class="btn ghost" id="clearBtn" type="button" hidden>Clear filters</button>
+          <div class="seg view-toggle" role="group" aria-label="Layout">
+            <button type="button" id="gridBtn" aria-pressed="true">Grid</button>
+            <button type="button" id="listBtn" aria-pressed="false">List</button>
+          </div>
+        </div>
+      </form>
+
+      <ul class="skill-list grid" id="skillList" aria-label="Skills" aria-busy="true">
+        <li class="skeleton" aria-hidden="true"></li><li class="skeleton" aria-hidden="true"></li><li class="skeleton" aria-hidden="true"></li><li class="skeleton" aria-hidden="true"></li>
+      </ul>
 
       <div class="empty" id="emptyState" hidden>
-        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="38" r="14" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 50h48M32 12v8M14 22l5 5M50 22l-5 5" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
-        <h2>A fresh start</h2>
-        <p>Add your first task above. Small and specific works best.</p>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="28" cy="28" r="14" fill="none" stroke="currentColor" stroke-width="3"/><path d="M38 38l14 14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        <h2>No skills match</h2>
+        <p>Try a different search term or loosen a filter.</p>
+        <button class="btn" id="emptyClear" type="button">Clear filters</button>
+      </div>
+
+      <div class="empty error" id="errorState" hidden role="alert">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8L4 56h56L32 8z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M32 26v14M32 47h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        <h2>The skill list didn't load</h2>
+        <p>Check your connection and try again.</p>
+        <button class="btn" id="retryBtn" type="button">Reload</button>
       </div>
     </section>
 
-    <section id="view-history" class="view" aria-labelledby="historyTitle" hidden>
-      <h1 id="historyTitle">History</h1>
-      <p class="lede">Your completed days, newest first.</p>
-      <ul class="history-list" id="historyList"></ul>
-      <div class="empty" id="historyEmpty" hidden>
-        <h2>Nothing here yet</h2>
-        <p>Finish a task and today will show up in your history.</p>
-      </div>
+    <!-- Roadmap -->
+    <section id="view-roadmap" class="view" aria-labelledby="roadmapTitle" hidden>
+      <h1 id="roadmapTitle">Roadmap</h1>
+      <p class="lede">Each category is ordered from beginner to advanced. Work down the path and tap a skill's status to move it forward.</p>
+      <div id="roadmap"></div>
     </section>
 
-    <section id="view-about" class="view" aria-labelledby="aboutTitle" hidden>
-      <h1 id="aboutTitle">About</h1>
-      <div class="card prose">
-        <p>Daybreak keeps everything on your device. There is no account and nothing is uploaded.</p>
-        <p>Install it from your browser menu to use it like a native app, even without a connection.</p>
-        <p class="meta" id="versionText">Version 1.0.0</p>
+    <!-- Progress -->
+    <section id="view-progress" class="view" aria-labelledby="progressTitle" hidden>
+      <h1 id="progressTitle">Your progress</h1>
+
+      <div class="card hero-card">
+        <div class="ring" role="img" id="ringImg" aria-label="0 percent mastered">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="ring-l" id="ringL" cx="60" cy="60" r="52"/>
+            <circle class="ring-m" id="ringM" cx="60" cy="60" r="52"/>
+          </svg>
+          <div class="ring-label"><strong id="ringPct">0%</strong><span>mastered</span></div>
+        </div>
+        <dl class="stat-grid">
+          <div><dt>Mastered</dt><dd id="stM">0</dd></div>
+          <div><dt>Learning</dt><dd id="stL">0</dd></div>
+          <div><dt>Not started</dt><dd id="stN">200</dd></div>
+        </dl>
       </div>
+      <p class="cheer" id="cheer" role="status"></p>
+
+      <h2 class="section-h">By category</h2>
+      <ul class="cat-bars" id="catBars"></ul>
+
+      <h2 class="section-h">Up next</h2>
+      <ul class="next-list" id="nextList"></ul>
+
+      <h2 class="section-h">Your data</h2>
       <div class="card">
-        <h2 class="card-label">Reminders</h2>
-        <p class="help">Get a gentle nudge to set your intention. Notifications stay on this device.</p>
-        <button class="btn secondary" id="notifyBtn" type="button">Enable reminders</button>
-        <p class="help" id="notifyStatus" role="status"></p>
+        <p class="help">Progress lives only on this device. Export a backup to move it elsewhere.</p>
+        <div class="btn-row">
+          <button class="btn secondary" id="exportBtn" type="button">Export backup</button>
+          <button class="btn secondary" id="importBtn" type="button">Import backup</button>
+          <button class="btn danger-outline" id="resetBtn" type="button">Reset progress…</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
       </div>
-      <div class="card">
-        <h2 class="card-label">Your data</h2>
-        <button class="btn secondary" id="clearBtn" type="button">Clear all data…</button>
+
+      <div class="card" id="installCard">
+        <h2 class="card-title">Install the app</h2>
+        <p class="help" id="installHelp">Add DevSkills 200 to your home screen for a full-screen, offline-ready experience.</p>
+        <button class="btn" id="installBtn2" type="button" hidden>Install</button>
       </div>
     </section>
   </main>
 
   <nav class="tabbar" aria-label="Primary">
-    <a href="#today" data-view="today" class="tab" aria-current="page">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>Today</span>
+    <a href="#skills" class="tab" data-view="skills">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Skills</span>
     </a>
-    <a href="#history" data-view="history" class="tab">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M4 12a8 8 0 108-8 8 8 0 00-6 2.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>History</span>
+    <a href="#roadmap" class="tab" data-view="roadmap">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 6H15a3 3 0 010 6H9a3 3 0 000 6h6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Roadmap</span>
     </a>
-    <a href="#about" data-view="about" class="tab">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <span>About</span>
+    <a href="#progress" class="tab" data-view="progress">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span>Progress</span>
     </a>
   </nav>
 
+  <!-- Onboarding -->
+  <dialog id="onboard" aria-labelledby="obTitle">
+    <div class="ob-art" aria-hidden="true">&lt;/&gt;</div>
+    <h2 id="obTitle"></h2>
+    <p id="obText"></p>
+    <ol class="ob-dots" id="obDots" aria-label="Steps"></ol>
+    <div class="dialog-actions">
+      <button class="btn ghost" id="obSkip" type="button">Skip</button>
+      <button class="btn" id="obNext" type="button">Next</button>
+    </div>
+  </dialog>
+
+  <!-- Reset confirm -->
   <dialog id="confirmDialog" aria-labelledby="confirmTitle">
     <form method="dialog">
-      <h2 id="confirmTitle">Clear all data?</h2>
-      <p>This removes every task, intention and history entry from this device. It can't be undone.</p>
+      <h2 id="confirmTitle">Reset all progress?</h2>
+      <p>Every skill goes back to “Not started”. This can't be undone, so consider exporting a backup first.</p>
       <div class="dialog-actions">
         <button class="btn secondary" value="cancel">Cancel</button>
-        <button class="btn danger" value="confirm">Clear data</button>
+        <button class="btn danger" value="confirm">Reset progress</button>
       </div>
     </form>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="toast" id="toast" hidden></div>
 
   <div class="update-bar" id="updateBar" hidden>
     <span>A new version is ready.</span>
     <button class="btn small" id="updateBtn" type="button">Refresh</button>
   </div>
 
+  <script src="js/skills.js"></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

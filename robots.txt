@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# Replace with your production URL
-# Note: on GitHub Pages project sites this file is only honored at the domain root
+# Note: on a GitHub Pages project site, crawlers only read robots.txt from the domain root.

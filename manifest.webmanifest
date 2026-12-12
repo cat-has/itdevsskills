@@ -1,8 +1,8 @@
 {
   "id": "/itdevsskills/",
-  "name": "Daybreak — Daily intentions & tasks",
-  "short_name": "Daybreak",
-  "description": "Set one clear intention each morning and finish the tasks that matter. Works offline.",
+  "name": "DevSkills 200 — The 200 skills every developer should know",
+  "short_name": "DevSkills",
+  "description": "A searchable checklist, roadmap and progress tracker for 200 essential developer and IT skills. Works offline.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./?source=pwa",
@@ -10,9 +10,9 @@
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#f6f1e9",
-  "theme_color": "#f6f1e9",
-  "categories": ["productivity", "lifestyle"],
+  "background_color": "#f6f7fb",
+  "theme_color": "#f6f7fb",
+  "categories": ["education", "productivity", "developer tools"],
   "icons": [
     { "src": "icons/icon-72.png", "sizes": "72x72", "type": "image/png" },
     { "src": "icons/icon-96.png", "sizes": "96x96", "type": "image/png" },
@@ -28,12 +28,14 @@
     { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
   "screenshots": [
-    { "src": "screenshots/narrow-1.png", "sizes": "720x1280", "type": "image/png", "form_factor": "narrow", "label": "Set today's intention and tasks" },
-    { "src": "screenshots/narrow-2.png", "sizes": "720x1280", "type": "image/png", "form_factor": "narrow", "label": "Review your history" },
-    { "src": "screenshots/wide-1.png", "sizes": "1280x720", "type": "image/png", "form_factor": "wide", "label": "Daybreak on a larger screen" }
+    { "src": "screenshots/narrow-1.png", "sizes": "720x1280", "type": "image/png", "form_factor": "narrow", "label": "Browse and track 200 skills" },
+    { "src": "screenshots/narrow-2.png", "sizes": "720x1280", "type": "image/png", "form_factor": "narrow", "label": "Follow the roadmap from beginner to advanced" },
+    { "src": "screenshots/narrow-3.png", "sizes": "720x1280", "type": "image/png", "form_factor": "narrow", "label": "See your overall progress" },
+    { "src": "screenshots/wide-1.png", "sizes": "1280x720", "type": "image/png", "form_factor": "wide", "label": "DevSkills 200 on a larger screen" }
   ],
   "shortcuts": [
-    { "name": "Today", "short_name": "Today", "url": "./#today", "icons": [{ "src": "icons/shortcut-today-96.png", "sizes": "96x96", "type": "image/png" }] },
-    { "name": "History", "short_name": "History", "url": "./#history", "icons": [{ "src": "icons/shortcut-history-96.png", "sizes": "96x96", "type": "image/png" }] }
+    { "name": "All skills", "short_name": "Skills", "url": "./#skills", "icons": [{ "src": "icons/shortcut-skills-96.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Roadmap", "short_name": "Roadmap", "url": "./#roadmap", "icons": [{ "src": "icons/shortcut-roadmap-96.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "My progress", "short_name": "Progress", "url": "./#progress", "icons": [{ "src": "icons/shortcut-progress-96.png", "sizes": "96x96", "type": "image/png" }] }
   ]
 }

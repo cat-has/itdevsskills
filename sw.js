@@ -1,7 +1,7 @@
-/* Daybreak service worker */
+/* DevSkills 200 service worker */
 const VERSION = 'v1.0.0';
-const STATIC_CACHE = `daybreak-static-${VERSION}`;
-const RUNTIME_CACHE = `daybreak-runtime-${VERSION}`;
+const STATIC_CACHE = `devskills-static-${VERSION}`;
+const RUNTIME_CACHE = `devskills-runtime-${VERSION}`;
 const OFFLINE_URL = 'offline.html';
 
 const PRECACHE = [
@@ -10,15 +10,19 @@ const PRECACHE = [
   OFFLINE_URL,
   'manifest.webmanifest',
   'css/styles.css',
+  'js/skills.js',
   'js/app.js',
   'favicon.ico',
   'favicon.svg',
   'apple-touch-icon.png',
+  'og-image.png',
+  'icons/favicon-16x16.png',
+  'icons/favicon-32x32.png',
+  'icons/icon-96.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-192.png',
-  'icons/icon-maskable-512.png',
-  'icons/icon-96.png'
+  'icons/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -29,7 +33,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keep = [STATIC_CACHE, RUNTIME_CACHE];
     const names = await caches.keys();
-    await Promise.all(names.filter((n) => n.startsWith('daybreak-') && !keep.includes(n)).map((n) => caches.delete(n)));
+    await Promise.all(names.filter((n) => n.startsWith('devskills-') && !keep.includes(n)).map((n) => caches.delete(n)));
     if (self.registration.navigationPreload) await self.registration.navigationPreload.enable();
     await self.clients.claim();
   })());
@@ -43,7 +47,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
 
-  // Pages: network first, fall back to cache, then offline page
+  // Pages: network first, then cached shell, then the offline page
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
@@ -71,16 +75,16 @@ self.addEventListener('fetch', (event) => {
   })());
 });
 
-// Push (requires a push server using your VAPID keys; see README)
+// Push (needs a push server using your VAPID keys; see README)
 self.addEventListener('push', (event) => {
-  let data = { title: 'Daybreak', body: 'What is your one intention for today?' };
+  let data = { title: 'DevSkills 200', body: 'Ready to level up one skill today?' };
   try { if (event.data) data = { ...data, ...event.data.json() }; } catch {}
   event.waitUntil(self.registration.showNotification(data.title, {
     body: data.body,
     icon: 'icons/icon-192.png',
     badge: 'icons/icon-96.png',
-    tag: 'daily-intention',
-    data: { url: data.url || './#today' }
+    tag: 'devskills-nudge',
+    data: { url: data.url || './#progress' }
   }));
 });
 
@@ -92,9 +96,4 @@ self.addEventListener('notificationclick', (event) => {
     for (const c of all) { if ('focus' in c) { await c.focus(); if ('navigate' in c) c.navigate(target); return; } }
     await clients.openWindow(target);
   })());
-});
-
-// Background sync hook (best-effort; app is local-first so this just refreshes the shell)
-self.addEventListener('periodicsync', (event) => {
-  if (event.tag === 'refresh-shell') event.waitUntil(caches.open(STATIC_CACHE).then((c) => c.addAll(PRECACHE)));
 });
