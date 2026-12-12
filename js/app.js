@@ -44,18 +44,35 @@
   const getS = (id) => progress[id] || 0;
 
   // ---------- Toast ----------
+  const FX = window.FX || { setNum: (el, v) => { el.textContent = v; }, setText: (el, t) => { el.textContent = t; }, play() {}, confetti() {}, tilt() {}, reduced: () => false };
   const toastEl = $('toast');
   toastEl.setAttribute('role', 'status');
   toastEl.setAttribute('aria-live', 'polite');
-  let toastTimer;
-  function toast(msg, isError) {
+  const ICO_WRAP = (bg, inner) => `<svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${bg}"/>${inner}</svg>`;
+  const TICON = {
+    ok: ICO_WRAP('#16a34a', '<path class="tchk" pathLength="1" d="M7 12.5l3.3 3.3L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'),
+    learn: ICO_WRAP('#d97706', '<path d="M12 6.5a5.5 5.5 0 010 11z" fill="#fff"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#fff" stroke-width="1.8"/>'),
+    info: ICO_WRAP('#64748b', '<circle cx="12" cy="12" r="4.5" fill="none" stroke="#fff" stroke-width="2"/>'),
+    err: ICO_WRAP('rgba(255,255,255,.28)', '<path d="M12 7v6M12 16.5h.01" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>')
+  };
+  let toastTimer, toastOutTimer;
+  function toast(msg, isError, kind) {
+    clearTimeout(toastTimer); clearTimeout(toastOutTimer);
     toastEl.className = 'toast' + (isError ? ' err' : '');
     toastEl.setAttribute('role', isError ? 'alert' : 'status');
+    toastEl.style.animation = 'none';
+    toastEl.replaceChildren();
     toastEl.hidden = false;
-    toastEl.textContent = '';
-    requestAnimationFrame(() => { toastEl.textContent = msg; });
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toastEl.hidden = true; }, isError ? 4200 : 2400);
+    void toastEl.offsetWidth;
+    toastEl.style.animation = '';
+    requestAnimationFrame(() => {
+      toastEl.innerHTML = (TICON[isError ? 'err' : (kind || 'ok')]) + '<span></span>';
+      toastEl.lastChild.textContent = msg;
+    });
+    toastTimer = setTimeout(() => {
+      toastEl.classList.add('out');
+      toastOutTimer = setTimeout(() => { toastEl.hidden = true; toastEl.classList.remove('out'); }, FX.reduced() ? 0 : 220);
+    }, isError ? 4200 : 2400);
   }
 
   // ---------- Theme ----------
@@ -89,25 +106,42 @@
     return { m, l, n: list.length - m - l, total: list.length };
   }
 
-  function setStatus(id, s) {
+  const MILESTONES = [25, 50, 75, 100];
+
+  function setStatus(id, s, originEl) {
     const skill = D.skills[id - 1];
     if (!skill || ![0, 1, 2].includes(s)) return;
+    const before = counts(D.skills).m;
+    const rect = originEl && originEl.getBoundingClientRect ? originEl.getBoundingClientRect() : null;
     if (s === 0) delete progress[id]; else progress[id] = s;
     if (!write(STORE_KEY, progress)) toast('Could not save. Storage may be full or blocked.', true);
     updateSummary();
     if (s === 2) {
-      const c = counts(byCat[skill.cat]);
-      toast(c.m === c.total ? `${catById[skill.cat].name} complete. Outstanding.` : 'Mastered. Nice work.');
-    } else if (s === 1) toast('Marked as learning.');
-    else toast('Back to not started.');
+      const after = counts(D.skills).m;
+      const cc = counts(byCat[skill.cat]);
+      const catDone = cc.m === cc.total;
+      const hit = MILESTONES.filter((t) => before < Math.ceil(TOTAL * t / 100) && after >= Math.ceil(TOTAL * t / 100)).pop();
+      if (hit === 100) toast(`All ${TOTAL} mastered. Legend.`);
+      else if (catDone && hit) toast(`${catById[skill.cat].name} complete. ${hit}% mastered overall.`);
+      else if (catDone) toast(`${catById[skill.cat].name} complete. Outstanding.`);
+      else if (hit) toast(`${hit}% of all skills mastered.`);
+      else toast('Marked as Mastered');
+      if (catDone || hit) {
+        const x = rect ? rect.left + rect.width / 2 : undefined, y = rect ? rect.top + rect.height / 2 : undefined;
+        FX.confetti({ x, y, count: hit ? 130 : 90, spread: hit ? 2.4 : 1.6, power: hit ? 1.15 : 1 });
+        if (hit === 100) setTimeout(() => FX.confetti({ x: innerWidth * 0.25, y: innerHeight * 0.55, count: 80, spread: 1.8 }), 350);
+        if (hit === 100) setTimeout(() => FX.confetti({ x: innerWidth * 0.75, y: innerHeight * 0.55, count: 80, spread: 1.8 }), 600);
+      }
+    } else if (s === 1) toast('Marked as Learning', false, 'learn');
+    else toast('Back to Not started', false, 'info');
   }
 
   function updateSummary() {
     if (!dataOk) return;
     const c = counts(D.skills);
-    $('sumMastered').textContent = c.m;
-    $('sumLearning').textContent = c.l;
-    $('sumLeft').textContent = c.n;
+    FX.setNum($('sumMastered'), c.m);
+    FX.setNum($('sumLearning'), c.l);
+    FX.setNum($('sumLeft'), c.n);
     $('sumBarM').style.width = (c.m / TOTAL) * 100 + '%';
     $('sumBarL').style.width = (c.l / TOTAL) * 100 + '%';
   }
@@ -141,12 +175,22 @@
     history.replaceState(null, '', '#skills' + (qs ? '?' + qs : ''));
   }
 
+  // Status icon: ring (not started), half ring (learning), filled ring + self-drawing check (mastered).
+  // CSS picks the group from the nearest [data-s] and animates the swap.
+  function ico() {
+    return '<span class="ico" aria-hidden="true"><svg viewBox="0 0 20 20">' +
+      '<circle class="g g0" cx="10" cy="10" r="6.5"/>' +
+      '<g class="g g1"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 010 13z" fill="currentColor" stroke="none"/></g>' +
+      '<g class="g g2"><circle cx="10" cy="10" r="8.2" fill="currentColor" stroke="none" opacity=".16"/><path class="chk" pathLength="1" d="M5.8 10.4l2.8 2.8 5.6-6"/></g>' +
+      '</svg></span>';
+  }
+
   function skillCard(s) {
     const c = catById[s.cat];
     const st = getS(s.id);
     const dots = [0, 1, 2].map((i) => `<i class="${i <= D.levels.indexOf(s.level) ? 'on' : ''}"></i>`).join('');
     const btns = [0, 1, 2].map((i) =>
-      `<button type="button" data-s="${i}" aria-pressed="${st === i}">${STATUS[i]}</button>`).join('');
+      `<button type="button" data-s="${i}" aria-pressed="${st === i}">${ico()}<span class="lbl">${STATUS[i]}</span></button>`).join('');
     return `<li class="skill" style="--h:${c.hue}" data-id="${s.id}">
       <div class="skill-top"><span class="cat-chip"><i></i>${esc(c.name)}</span><span class="lvl"><span class="dots" aria-hidden="true">${dots}</span>${esc(s.level)}</span></div>
       <h3>${esc(s.name)}</h3>
@@ -155,7 +199,16 @@
     </li>`;
   }
 
+  // First visit of a session: show skeleton cards briefly, then stagger the real cards in.
+  const SKELETON_MS = 320;
+  let coldStart = !FX.reduced(), reveal = false;
+
   function renderSkills() {
+    if (coldStart) {
+      coldStart = false;
+      setTimeout(() => { reveal = !FX.reduced(); renderSkills(); }, SKELETON_MS);
+      return;
+    }
     const q = f.q.trim().toLowerCase();
     const list = D.skills.filter((s) =>
       (f.cat === 'all' || s.cat === f.cat) &&
@@ -165,6 +218,10 @@
 
     const ul = $('skillList');
     ul.innerHTML = list.map(skillCard).join('');
+    if (reveal) {
+      reveal = false;
+      ul.querySelectorAll('.skill').forEach((li, i) => { if (i < 14) { li.style.setProperty('--i', i); li.classList.add('reveal'); } });
+    }
     ul.setAttribute('aria-busy', 'false');
     $('emptyState').hidden = list.length > 0;
     ul.hidden = list.length === 0;
@@ -206,7 +263,7 @@
         if (!items.length) return '';
         return `<div class="stage"><h3>${esc(lv)}</h3><ol class="path">${items.map((s) => {
           const st = getS(s.id);
-          return `<li data-id="${s.id}" data-s="${st}"><span class="nm">${esc(s.name)}</span><button type="button" class="cycle" data-s="${st}" aria-label="${esc(s.name)}: ${STATUS[st]}. Change status">${STATUS[st]}</button></li>`;
+          return `<li data-id="${s.id}" data-s="${st}"><span class="nm">${esc(s.name)}</span><button type="button" class="cycle" data-s="${st}" aria-label="${esc(s.name)}: ${STATUS[st]}. Change status">${ico()}<span class="lbl">${STATUS[st]}</span></button></li>`;
         }).join('')}</ol></div>`;
       }).join('');
       return `<details class="road-cat" style="--h:${c.hue}" data-cat="${c.id}"${openCats.has(c.id) ? ' open' : ''}>
@@ -220,8 +277,10 @@
     const d = document.querySelector(`.road-cat[data-cat="${catId}"]`);
     if (!d) return;
     const cnt = counts(byCat[catId]);
-    d.querySelector('[data-meta]').textContent = `${cnt.m}/${cnt.total}`;
-    d.querySelector('.bar').outerHTML = barHtml(cnt);
+    FX.setNum(d.querySelector('[data-meta]'), `${cnt.m}/${cnt.total}`);
+    const sp = d.querySelectorAll('summary .bar span');
+    sp[0].style.width = (cnt.m / cnt.total) * 100 + '%';
+    sp[1].style.width = (cnt.l / cnt.total) * 100 + '%';
   }
 
   // ---------- Progress view ----------
@@ -238,16 +297,16 @@
     rl.style.strokeDashoffset = String(-lenM);
     rl.style.display = lenL ? '' : 'none';
     const pct = Math.round((c.m / TOTAL) * 100);
-    $('ringPct').textContent = pct + '%';
+    FX.setNum($('ringPct'), pct + '%');
     $('ringImg').setAttribute('aria-label', `${c.m} of ${TOTAL} skills mastered, ${c.l} in progress`);
-    $('stM').textContent = c.m; $('stL').textContent = c.l; $('stN').textContent = c.n;
-    $('cheer').textContent =
+    FX.setNum($('stM'), c.m); FX.setNum($('stL'), c.l); FX.setNum($('stN'), c.n);
+    FX.setText($('cheer'),
       c.m === TOTAL ? 'All 200 mastered. You legend.' :
       c.m + c.l === 0 ? 'Pick one skill and mark it “Learning” to begin.' :
       pct >= 75 ? 'Almost there. Finish strong.' :
       pct >= 40 ? 'Real momentum. Keep going.' :
       pct >= 10 ? 'Good start. Consistency beats intensity.' :
-      'Every expert started right here.';
+      'Every expert started right here.');
 
     $('catBars').innerHTML = D.categories.map((cat) => {
       const k = counts(byCat[cat.id]);
@@ -303,7 +362,7 @@
         renderSkills();
       }
       if (name === 'roadmap') renderRoadmap();
-      if (name === 'progress') renderProgress();
+      if (name === 'progress') { renderProgress(); FX.play($('nextList'), 'fx-shine'); }
     }
     window.scrollTo(0, 0);
     if (focusMain) $('main').focus({ preventScroll: true });
@@ -334,7 +393,8 @@
       const li = b.closest('.skill');
       const id = Number(li.dataset.id), s = Number(b.dataset.s);
       if (getS(id) === s) return;
-      setStatus(id, s);
+      setStatus(id, s, b);
+      if (s === 2) FX.play(li, 'fx-glow');
       li.querySelectorAll('button[data-s]').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.s) === s)));
     });
 
@@ -345,8 +405,8 @@
       const li = b.closest('li');
       const id = Number(li.dataset.id);
       const next = (getS(id) + 1) % 3;
-      setStatus(id, next);
-      li.dataset.s = next; b.dataset.s = next; b.textContent = STATUS[next];
+      setStatus(id, next, b);
+      li.dataset.s = next; b.dataset.s = next; b.querySelector('.lbl').textContent = STATUS[next];
       b.setAttribute('aria-label', `${D.skills[id - 1].name}: ${STATUS[next]}. Change status`);
       refreshRoadCat(D.skills[id - 1].cat);
     });
@@ -360,7 +420,7 @@
       const b = e.target.closest('button[data-go]');
       if (!b) return;
       const id = Number(b.closest('li').dataset.id);
-      setStatus(id, Number(b.dataset.go));
+      setStatus(id, Number(b.dataset.go), b);
       renderProgress();
       const again = $('nextList').querySelector(`li[data-id="${id}"] button`) || $('nextList').querySelector('button');
       (again || $('main')).focus();
@@ -497,6 +557,7 @@
   fillSelects();
   setLayout(prefs.view);
   bindEvents();
+  FX.tilt($('skillList'));
   updateSummary();
   route(false);
   if (!prefs.onboarded) openOnboarding();

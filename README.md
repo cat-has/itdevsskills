@@ -13,6 +13,7 @@ Live demo: https://cat-has.github.io/itdevsskills/
 - Mark each skill as Not started, Learning or Mastered
 - Backup: export, import and reset your progress
 - Light and dark themes
+- Micro-interactions: self-drawing check on Mastered, status icon swap, confetti on category completion and at 25/50/75/100% overall, number pop-ins, sliding toasts, light 3D card tilt, skeleton loader with staggered reveal. All of it is switched off when the device is set to reduce motion.
 - Works offline once loaded, with an update prompt when a new version is available
 
 ## How to install (Add to Home Screen)
@@ -62,4 +63,4 @@ Edit the `RAW` object in `js/skills.js`. Each entry is `[name, description, leve
 ## Project layout
 
     index.html  sw.js  manifest.webmanifest  offline.html
-    css/  js/  icons/  images/  screenshots/
+    css/  js/ (skills.js data, fx.js effects, app.js)  icons/  images/  screenshots/
