@@ -365,3 +365,6 @@ dialog p { color: var(--muted); }
 @media (forced-colors: active) {
   .tab[aria-current="page"], .status button[aria-pressed="true"], .seg button[aria-pressed="true"] { outline: 2px solid Highlight; }
 }
+
+/* iOS black-translucent status bar: dark strip keeps the white status text readable in every theme */
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #0f1117; z-index: 60; pointer-events: none; }

@@ -1,54 +1,65 @@
 # DevSkills 200
 
-A free, offline-ready checklist of **200 essential developer and IT skills**. Search them, mark where you stand, follow a beginner-to-advanced roadmap and watch your progress grow.
+A searchable checklist, learning roadmap and progress tracker for 200 essential developer and IT skills. Installable, works offline, no account needed.
 
-**Live demo:** https://cat-has.github.io/itdevsskills/
+Live demo: https://cat-has.github.io/itdevsskills/
 
 ## Features
 
-- **200 curated skills** across 10 categories (Frontend, Backend, Databases, DevOps, Cloud, Security, Testing & Quality, Architecture, Tools & Workflow, Soft Skills), each with a short description and a level: Beginner, Intermediate or Advanced.
-- **Track your progress**: mark every skill as *Not started*, *Learning* or *Mastered*.
-- **Search and filter** by name, category, level and status. Switch between grid and list.
-- **Roadmap**: each category laid out as a path from beginner to advanced.
-- **Progress dashboard**: overall percentage, per-category progress and suggested next skills.
-- **Works offline** once opened, and installs like a native app.
-- **Light and dark mode**, following your device or switched by hand.
-- **Private**: no account, no tracking, nothing is uploaded.
-- **Backup and restore** your progress as a file.
+- 200 curated skills in 10 categories (Frontend, Backend, Databases, DevOps, Cloud, Security, Testing & Quality, Architecture, Tools & Workflow, Soft Skills), each with a short description and a level (Beginner, Intermediate, Advanced)
+- Skills view: grid or list, search, and filters for category, level and status
+- Roadmap view: every category laid out as a path from beginner to advanced
+- Progress view: mastered ring, per-category bars, "Up next" suggestions
+- Mark each skill as Not started, Learning or Mastered
+- Backup: export, import and reset your progress
+- Light and dark themes
+- Works offline once loaded, with an update prompt when a new version is available
 
-## Install it (Add to Home Screen)
+## How to install (Add to Home Screen)
 
-You can use DevSkills 200 right in the browser, or install it so it opens full-screen like an app and works without a connection.
+iPhone / iPad (Safari):
+1. Open the live demo in Safari.
+2. Tap the Share button.
+3. Tap "Add to Home Screen", then "Add".
 
-**iPhone or iPad (Safari)**
-1. Open the live demo link above in Safari.
-2. Tap the **Share** button.
-3. Choose **Add to Home Screen**, then tap **Add**.
+Android (Chrome):
+1. Open the live demo in Chrome.
+2. Tap the Install button in the app header, or open the browser menu and choose "Install app" / "Add to Home screen".
 
-**Android (Chrome)**
-1. Open the live demo link.
-2. Tap **Install** at the top of the page, or open the browser menu (⋮) and choose **Install app** (or **Add to Home screen**).
+Desktop (Chrome / Edge):
+1. Open the live demo.
+2. Click the install icon in the address bar, or the Install button in the app header.
 
-**Desktop (Chrome or Edge)**
-1. Open the live demo link.
-2. Click **Install** in the app header, or the install icon at the right of the address bar.
+## How progress is saved
 
-## How your progress is saved
+Your progress is stored in your browser's localStorage on your own device. Nothing is uploaded and there is no account.
 
-- Progress is stored **only on your device**, in your browser's local storage. There is no server and no account.
-- It stays after you close the app or go offline.
-- It is **not synced** between devices, and clearing your browser's site data (or uninstalling the app) erases it.
-- To keep a copy or move to another device, open **Progress** and use **Export backup**, then **Import backup** on the other device.
-- **Reset progress** on the same screen starts over (export a backup first if you might want it back).
+- It survives reloads, going offline and closing the app.
+- It is per browser and per device. It does not sync between devices.
+- Clearing site data or uninstalling the browser removes it, so use Export in the Progress view to keep a backup file, and Import to restore it.
 
-## Development
+## Run locally
 
-No build step and no dependencies. Serve the folder over HTTPS or `localhost`:
+Service workers need HTTPS or localhost:
 
     python3 -m http.server 8080
+    # open http://localhost:8080
 
-- **Edit the skills** in `js/skills.js` (`[name, description, level]` entries). Saved progress is keyed by skill order, so avoid reordering once people are using the app.
-- **Ship an update** by changing any file and bumping `VERSION` in `sw.js`. Returning users see a "new version is ready" bar; first-time visitors never do. GitHub Pages may cache `sw.js` for up to ~10 minutes.
-- **Deploy** by putting this folder's contents at the top level of the repo and enabling GitHub Pages. All paths are relative, so the `/itdevsskills/` subpath works.
-- `robots.txt` and `.well-known/assetlinks.json` are only read at a domain root, so they do nothing on a project site.
-- Optional push notifications: `sw.js` already handles `push`; you would need your own server and VAPID keys (`npx web-push generate-vapid-keys`).
+## Deploy to GitHub Pages
+
+Put the contents of this folder at the top level of the `itdevsskills` repo (so `index.html` is at the repo root, with the `icons/`, `css/` and `js/` folders beside it), then enable Pages for the branch. All paths are relative, so the `/itdevsskills/` subpath works.
+
+`robots.txt` and `.well-known/assetlinks.json` are only read at a domain root, so they have no effect on a project site.
+
+## Updating
+
+Bump `VERSION` in `sw.js` whenever you change any file. Returning users see a "new version is ready" bar and tap Refresh. The bar only appears when the service worker has actually changed.
+
+## Editing the skills
+
+Edit the `RAW` object in `js/skills.js`. Each entry is `[name, description, level]` with level `B`, `I` or `A`. Skill IDs follow order and saved progress is keyed by ID, so append rather than reorder once people have progress saved.
+
+## Project layout
+
+    index.html  sw.js  manifest.webmanifest  offline.html
+    css/  js/  icons/  images/  screenshots/

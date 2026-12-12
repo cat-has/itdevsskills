@@ -1,5 +1,5 @@
 /* DevSkills 200 service worker */
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.1';
 const STATIC_CACHE = `devskills-static-${VERSION}`;
 const RUNTIME_CACHE = `devskills-runtime-${VERSION}`;
 const OFFLINE_URL = 'offline.html';
@@ -16,8 +16,8 @@ const PRECACHE = [
   'favicon.svg',
   'apple-touch-icon.png',
   'og-image.png',
-  'icons/favicon-16x16.png',
-  'icons/favicon-32x32.png',
+  'favicon-16x16.png',
+  'favicon-32x32.png',
   'icons/icon-96.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -26,7 +26,12 @@ const PRECACHE = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(STATIC_CACHE).then((c) => c.addAll(PRECACHE)));
+  // Core shell must cache; a missing optional asset must never break the install.
+  const CORE = [ './', 'index.html', OFFLINE_URL, 'manifest.webmanifest', 'css/styles.css', 'js/skills.js', 'js/app.js' ];
+  event.waitUntil(caches.open(STATIC_CACHE).then(async (c) => {
+    await c.addAll(CORE);
+    await Promise.allSettled(PRECACHE.filter((u) => !CORE.includes(u)).map((u) => c.add(u)));
+  }));
 });
 
 self.addEventListener('activate', (event) => {

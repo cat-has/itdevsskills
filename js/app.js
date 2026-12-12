@@ -440,7 +440,7 @@
 
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (standalone) $('installCard').hidden = true;
+  if (standalone) { $('installCard').hidden = true; }
   else if (isIOS) $('installHelp').textContent = 'On iPhone or iPad: tap the Share button, then “Add to Home Screen”.';
 
   let deferredPrompt = null;
@@ -448,9 +448,11 @@
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; showInstall(true); });
   async function doInstall() {
     if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
+    const p = deferredPrompt;
     deferredPrompt = null; showInstall(false);
+    p.prompt();
+    const { outcome } = await p.userChoice;
+    if (outcome === 'dismissed') toast('You can install later from your browser menu.');
   }
   $('installBtn').addEventListener('click', doInstall);
   $('installBtn2').addEventListener('click', doInstall);
@@ -470,6 +472,8 @@
           const w = reg.installing;
           w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) prompt(w); });
         });
+        // Look for a new version when the app is reopened or comes back to the foreground.
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
         let reloaded = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
           if (!hadController || reloaded) return;
